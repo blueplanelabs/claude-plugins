@@ -21,7 +21,7 @@ VOICE_MODEL="${PIPER_VOICE_MODEL:-$HOME/.local/share/piper-voices/es_ES-davefx-m
 INPUT=$(cat)
 
 TEXT=$(printf '%s' "$INPUT" | python3 -c '
-import json, re, sys
+import json, os, re, sys
 
 try:
     data = json.load(sys.stdin)
@@ -33,6 +33,15 @@ if data.get("stop_hook_active"):
     sys.exit(0)
 
 text = data.get("last_assistant_message") or ""
+
+# Si la respuesta trae la línea de resumen locutable ("🔊 ..."), locutar
+# solo eso; si no, caer a la respuesta completa limpiada.
+if os.environ.get("CLAUDE_TTS_SUMMARY", "1") != "0":
+    summaries = re.findall(r"^🔊\s*(.+)$", text, flags=re.M)
+    if summaries:
+        text = summaries[-1]
+else:
+    text = re.sub(r"^🔊.*$", " ", text, flags=re.M)
 
 # Limpiar markdown poco locutable
 text = re.sub(r"```.*?```", " ", text, flags=re.S)          # bloques de código
