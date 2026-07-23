@@ -1,13 +1,12 @@
 {
   "name": "claude-tts",
   "displayName": "Claude TTS",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Locuta las respuestas de Claude Code con Piper TTS. Síntesis de voz local y offline; se desactiva sola si Piper no está instalado.",
   "author": {
     "name": "Blue Plane Labs"
   },
   "repository": "https://github.com/blueplanelabs/claude-plugins",
   "license": "MIT",
-  "keywords": ["tts", "voice", "piper", "accessibility"],
-  "hooks": "./hooks/hooks.json"
+  "keywords": ["tts", "voice", "piper", "accessibility"]
 }
