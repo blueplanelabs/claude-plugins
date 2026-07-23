@@ -1,0 +1,53 @@
+#!/bin/bash
+# Hook Stop: locuta la respuesta final de Claude con Piper TTS.
+#
+# Se omite silenciosamente si Piper o la voz no están instalados, de modo
+# que tener el plugin activado nunca rompe una sesión sin TTS configurado.
+#
+# Configuración por variables de entorno:
+#   CLAUDE_TTS=0          desactiva la locución sin desinstalar el plugin
+#   PIPER_VOICE_MODEL     ruta al modelo .onnx de la voz (por defecto,
+#                         es_ES-davefx-medium en ~/.local/share/piper-voices)
+
+[ "${CLAUDE_TTS:-1}" = "0" ] && exit 0
+
+PIPER_BIN="$(command -v piper || true)"
+[ -z "$PIPER_BIN" ] && [ -x "$HOME/.local/bin/piper" ] && PIPER_BIN="$HOME/.local/bin/piper"
+VOICE_MODEL="${PIPER_VOICE_MODEL:-$HOME/.local/share/piper-voices/es_ES-davefx-medium.onnx}"
+
+[ -x "$PIPER_BIN" ] || exit 0
+[ -f "$VOICE_MODEL" ] || exit 0
+
+INPUT=$(cat)
+
+TEXT=$(printf '%s' "$INPUT" | python3 -c '
+import json, re, sys
+
+try:
+    data = json.load(sys.stdin)
+except Exception:
+    sys.exit(0)
+
+# Evitar bucles si el propio hook provoca otro Stop
+if data.get("stop_hook_active"):
+    sys.exit(0)
+
+text = data.get("last_assistant_message") or ""
+
+# Limpiar markdown poco locutable
+text = re.sub(r"```.*?```", " ", text, flags=re.S)          # bloques de código
+text = re.sub(r"`([^`]*)`", r"\1", text)                     # inline code
+text = re.sub(r"^#+\s*", "", text, flags=re.M)               # cabeceras
+text = re.sub(r"\[([^\]]+)\]\([^)]*\)", r"\1", text)         # enlaces
+text = re.sub(r"[*_>|]", " ", text)                          # énfasis, citas, tablas
+text = re.sub(r"\s+", " ", text).strip()
+
+print(text)
+')
+
+[ -n "$TEXT" ] || exit 0
+
+printf '%s' "$TEXT" | "$PIPER_BIN" -m "$VOICE_MODEL" --output-raw 2>/dev/null \
+  | aplay -q -r 22050 -f S16_LE -t raw - 2>/dev/null
+
+exit 0

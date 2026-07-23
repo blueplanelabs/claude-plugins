@@ -1,0 +1,17 @@
+{
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"${CLAUDE_PLUGIN_ROOT}/scripts/tts-response.sh\"",
+            "async": true,
+            "timeout": 120,
+            "statusMessage": "Locutando respuesta..."
+          }
+        ]
+      }
+    ]
+  }
+}

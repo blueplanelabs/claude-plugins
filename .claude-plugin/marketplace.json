@@ -1,0 +1,18 @@
+{
+  "name": "blueplanelabs",
+  "owner": {
+    "name": "Blue Plane Labs"
+  },
+  "description": "Marketplace interno de plugins de Claude Code de Blue Plane Labs",
+  "plugins": [
+    {
+      "name": "claude-tts",
+      "source": "./plugins/claude-tts",
+      "description": "Locuta las respuestas de Claude Code con Piper TTS (voz local, offline)",
+      "version": "0.1.0",
+      "author": {
+        "name": "Blue Plane Labs"
+      }
+    }
+  ]
+}
