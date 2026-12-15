@@ -1,0 +1,39 @@
+#!/bin/bash
+# claude-voice: lanza Claude Code con dictado del prompt por voz.
+#
+# Funciona tanto desde el directorio del plugin como copiado en ~/.local/bin
+# (lo hace /claude-voice:voice-setup). En ese caso busca el script en la
+# versión más reciente del plugin instalada, para seguir funcionando tras
+# las actualizaciones.
+#
+# Si el entorno de voz no está instalado, lanza `claude` sin más: el plugin
+# nunca impide usar Claude Code.
+
+VENV="${CLAUDE_VOICE_VENV:-$HOME/.local/share/claude-voice/venv}"
+CLAUDE_BIN="${CLAUDE_VOICE_CLAUDE_BIN:-claude}"
+
+find_script() {
+  [ -n "$CLAUDE_VOICE_SCRIPT" ] && { echo "$CLAUDE_VOICE_SCRIPT"; return; }
+  local here
+  here="$(dirname "$(readlink -f "$0")")"
+  if [ -f "$here/../scripts/claude_voice.py" ]; then
+    readlink -f "$here/../scripts/claude_voice.py"
+    return
+  fi
+  # Instalado vía marketplace: versión más reciente en la caché de plugins
+  ls -d "$HOME"/.claude/plugins/cache/*/claude-voice/*/scripts/claude_voice.py 2>/dev/null \
+    | sort -V | tail -n 1
+}
+
+SCRIPT="$(find_script)"
+
+if [ ! -x "$VENV/bin/python" ] || [ -z "$SCRIPT" ] || [ ! -f "$SCRIPT" ]; then
+  if [ "$1" = "--voice-test" ]; then
+    echo "claude-voice: entorno de voz no instalado; ejecuta /claude-voice:voice-setup en Claude Code." >&2
+    exit 1
+  fi
+  echo "claude-voice: entorno de voz no instalado (ejecuta /claude-voice:voice-setup); lanzando claude sin dictado." >&2
+  exec "$CLAUDE_BIN" "$@"
+fi
+
+exec "$VENV/bin/python" "$SCRIPT" "$@"

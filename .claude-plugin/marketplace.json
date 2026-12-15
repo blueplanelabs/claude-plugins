@@ -6,10 +6,10 @@
   "description": "Marketplace interno de plugins de Claude Code de Blue Plane Labs",
   "plugins": [
     {
-      "name": "claude-tts",
-      "source": "./plugins/claude-tts",
-      "description": "Locuta las respuestas de Claude Code con Piper TTS (voz local, offline)",
-      "version": "0.2.0",
+      "name": "claude-voice",
+      "source": "./plugins/claude-voice",
+      "description": "Conversa con Claude Code por voz: dictado del prompt con frase de activación y locución de respuestas con Piper TTS (todo local, offline)",
+      "version": "0.3.0",
       "author": {
         "name": "Blue Plane Labs"
       }

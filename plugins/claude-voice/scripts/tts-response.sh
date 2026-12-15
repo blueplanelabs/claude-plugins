@@ -1,6 +1,9 @@
 #!/bin/bash
 # Hook Stop: locuta la respuesta final de Claude con Piper TTS.
 #
+# Se coordina con el dictado de claude-voice: calla mientras se dicta y
+# se puede interrumpir diciendo la frase de activación.
+#
 # Se omite silenciosamente si Piper o la voz no están instalados, de modo
 # que tener el plugin activado nunca rompe una sesión sin TTS configurado.
 #
@@ -56,7 +59,30 @@ print(text)
 
 [ -n "$TEXT" ] || exit 0
 
+# Coordinación con claude-voice (dictado por voz):
+#  - si alguna sesión está dictando, no locutar: el micrófono transcribiría
+#    la propia voz de Piper dentro del prompt;
+#  - se guarda el PID de aplay para que decir la frase de activación pueda
+#    cortar la locución.
+STATE_DIR="${XDG_RUNTIME_DIR:-/tmp/claude-voice-$(id -u)}/claude-voice"
+for f in "$STATE_DIR"/dictating.*; do
+  [ -e "$f" ] || continue
+  pid="${f##*.}"
+  if kill -0 "$pid" 2>/dev/null; then
+    exit 0
+  fi
+  rm -f "$f"   # resto de una sesión que terminó de forma abrupta
+done
+
 printf '%s' "$TEXT" | "$PIPER_BIN" -m "$VOICE_MODEL" --output-raw 2>/dev/null \
-  | aplay -q -r 22050 -f S16_LE -t raw - 2>/dev/null
+  | aplay -q -r 22050 -f S16_LE -t raw - 2>/dev/null &
+PLAYER_PID=$!
+
+if mkdir -p "$STATE_DIR" 2>/dev/null; then
+  echo "$PLAYER_PID" > "$STATE_DIR/tts.pid"
+fi
+wait "$PLAYER_PID"
+# Borrar el PID solo si sigue siendo el nuestro (otra locución pudo empezar)
+[ "$(cat "$STATE_DIR/tts.pid" 2>/dev/null)" = "$PLAYER_PID" ] && rm -f "$STATE_DIR/tts.pid"
 
 exit 0
