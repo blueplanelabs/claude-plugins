@@ -47,10 +47,10 @@ find_script() {
 SCRIPT="$(find_script)"
 
 if [ ! -x "$VENV/bin/python" ] || [ -z "$SCRIPT" ] || [ ! -f "$SCRIPT" ]; then
-  if [ "$1" = "--voice-test" ]; then
+  case "$1" in --voice-test|--enroll*|--speakers|--forget*)
     echo "claude-voice: entorno de voz no instalado; ejecuta /claude-voice:voice-setup en Claude Code." >&2
     exit 1
-  fi
+  esac
   echo "claude-voice: entorno de voz no instalado (ejecuta /claude-voice:voice-setup); lanzando claude sin dictado." >&2
   exec "$CLAUDE_BIN" "$@"
 fi

@@ -36,6 +36,13 @@ Sin `ecapa-venv`, el venv de claude-voice (con `numpy`) basta para usar solo Vos
 
 ## Uso
 
+La forma normal de recoger voces es la inscripción del plugin, `claude-voice --enroll <nombre>`
+(ver el README del plugin). `speaker_lab.py` lee también ese audio: las frases de la
+inscripción cuentan como condición `libre` y las de comprobación, como `libre-verificacion`.
+Así, `eval --enroll-cond libre --only libre` evalúa a todo el equipo inscrito.
+
+Para grabar condiciones extra (frase de activación, lejos, ruido...):
+
 ```bash
 cd plugins/claude-voice/experiments/speaker-id
 PY=~/.local/share/claude-voice/ecapa-venv/bin/python

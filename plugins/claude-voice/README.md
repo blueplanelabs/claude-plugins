@@ -33,6 +33,7 @@ Usa el dictado de `claude-voice` cuando necesites algo que `/voice` no ofrece:
 /plugin install claude-voice@blueplanelabs
 /claude-voice:tts-setup      # locución de respuestas (Piper)
 /claude-voice:voice-setup    # dictado por voz (Vosk + faster-whisper)
+/claude-voice:voice-enroll   # perfiles de voz (solo equipos compartidos)
 ```
 
 Requisitos: Linux con ALSA (`aplay`, `arecord`), `python3` y, para el dictado, [`uv`](https://docs.astral.sh/uv/).
@@ -130,6 +131,23 @@ Elige frases **acústicamente distintivas**. «Dyna» se confunde fácilmente co
 | `CLAUDE_VOICE_SOUNDS` | `1` | `0` desactiva los pitidos de aviso |
 
 El log está en `~/.cache/claude-voice/claude-voice.log`. No guarda el texto dictado.
+
+### Perfiles de voz (equipos compartidos)
+
+En un equipo que usan varias personas, por ejemplo el host de un espacio con miembros del equipo e invitados, cada persona puede inscribir su voz para que el asistente sepa quién le habla. En el equipo personal de un desarrollador no hace falta.
+
+```
+claude-voice --enroll Ruth               # miembro del equipo: ~1 minuto leyendo frases
+claude-voice --enroll Ana --guest        # invitado: sin audio, caduca en 1 día (--expires 12h, 3d...)
+claude-voice --speakers                  # lista los perfiles
+claude-voice --forget Ruth               # borra la huella y el audio
+```
+
+`/claude-voice:voice-enroll` instala el modelo de hablante de Vosk (15 MB) y explica el proceso. La inscripción pide consentimiento y termina con una comprobación de que reconoce a la persona.
+
+Las huellas de voz son datos biométricos. Se guardan solo en este equipo, en `~/.local/share/claude-voice/speakers/` (permisos 700), y nunca salen de él. Del equipo se guarda también el audio de la inscripción, para recalcular la huella si cambia el modelo. De los invitados, solo la huella.
+
+> En desarrollo: por ahora solo existe la inscripción. La identificación durante el dictado se añadirá cuando el experimento de `experiments/speaker-id/` confirme la precisión.
 
 ## Locución de respuestas
 

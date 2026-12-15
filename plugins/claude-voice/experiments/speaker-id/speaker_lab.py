@@ -31,7 +31,9 @@ Uso:
       ¿Cuánta voz hace falta? Recorta los clips de prueba a 1, 1,5, 2 y 3 s
       y compara las distancias propias con las del impostor más cercano.
 
-Datos: ~/.local/share/claude-voice/speaker-lab/<nombre>/<cond>/*.wav (o $SPEAKER_LAB_DATA).
+Datos: ~/.local/share/claude-voice/speaker-lab/<nombre>/<cond>/*.wav (o $SPEAKER_LAB_DATA),
+más el audio de los perfiles de `claude-voice --enroll` (speakers/<nombre>/audio/):
+la inscripción cuenta como condición «libre» y la comprobación, como «libre-verificacion».
 Nunca dentro del repositorio: son datos biométricos.
 """
 
@@ -153,7 +155,7 @@ def record_free(cfg, name, cond, n):
     from vosk import KaldiRecognizer
     rec = KaldiRecognizer(vosk_asr(cfg), SAMPLE_RATE)
     mic = Microphone(cfg["CLAUDE_VOICE_MIC"])
-    pre = collections.deque(maxlen=3)          # 0,3 s antes de empezar a hablar
+    pre = collections.deque(maxlen=15)   # 1,5 s: el primer parcial de Vosk llega tarde
     buf = []
     saved = 0
     print(f"Grabando habla libre de «{name}» ({cond}). Lee la frase propuesta o dicta un prompt "
@@ -346,11 +348,21 @@ def backends(asr, which):
 # Evaluación
 # --------------------------------------------------------------------------
 
+SPEAKERS = os.environ.get("CLAUDE_VOICE_SPEAKERS", os.path.join(HOME, "speakers"))
+PROFILE_CONDS = {"enroll": "libre", "verify": "libre-verificacion"}
+
+
 def load_clips():
-    clips = []                        # (hablante, condición, ruta)
+    """(hablante, condición, ruta) de las grabaciones del experimento y del
+    audio de los perfiles inscritos con `claude-voice --enroll` (equipo)."""
+    clips = []
     for path in sorted(glob.glob(os.path.join(DATA, "*", "*", "*.wav"))):
         cond_dir = os.path.dirname(path)
         clips.append((os.path.basename(os.path.dirname(cond_dir)), os.path.basename(cond_dir), path))
+    for path in sorted(glob.glob(os.path.join(SPEAKERS, "*", "audio", "*", "*.wav"))):
+        sub = os.path.dirname(path)
+        name = os.path.basename(os.path.dirname(os.path.dirname(sub)))
+        clips.append((name, PROFILE_CONDS.get(os.path.basename(sub), os.path.basename(sub)), path))
     return clips
 
 

@@ -24,6 +24,11 @@ Uso:
   claude-voice [argumentos de claude...]
   claude-voice --voice-test     escucha sin lanzar Claude y muestra lo que
                                 entiende (para ajustar micrófono y frases)
+  claude-voice --enroll NOMBRE [--guest] [--expires 1d]
+                                inscribe la voz de una persona en este equipo
+  claude-voice --speakers       lista los perfiles de voz inscritos
+  claude-voice --forget NOMBRE  borra el perfil de voz de una persona
+  (ver speakers.py: solo para equipos compartidos por varias personas)
 """
 
 import array
@@ -708,6 +713,10 @@ def main():
     args = sys.argv[1:]
     if args[:1] == ["--voice-test"]:
         return voice_test(cfg)
+    import speakers
+    if args[:1] and args[0].split("=")[0] in speakers.SPEAKER_FLAGS:
+        return speakers.cli(cfg, args)
+    speakers.purge_expired()
     return run_claude(cfg, args)
 
 
