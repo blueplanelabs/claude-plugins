@@ -18,6 +18,5 @@
     "vosk",
     "whisper",
     "accessibility"
-  ],
-  "hooks": "./hooks/hooks.json"
+  ]
 }
