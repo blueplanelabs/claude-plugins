@@ -2,7 +2,7 @@
 description: Instala Piper TTS y descarga una voz para locutar las respuestas de Claude Code
 ---
 
-Instala y configura Piper TTS para que el plugin claude-tts pueda locutar las respuestas.
+Instala y configura Piper TTS para que el plugin claude-voice pueda locutar las respuestas.
 
 Voz solicitada por el usuario: $ARGUMENTS (si está vacío, usa la voz por defecto `es_ES-davefx-medium`).
 

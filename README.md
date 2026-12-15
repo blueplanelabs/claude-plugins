@@ -20,7 +20,7 @@ E instala los plugins que quieras:
 
 | Plugin | Descripción |
 |--------|-------------|
-| [claude-tts](plugins/claude-tts/) | Locuta las respuestas de Claude Code con Piper TTS (voz local, offline) |
+| [claude-voice](plugins/claude-voice/) | Conversa con Claude Code por voz: dictado con frase de activación y locución de respuestas (local, offline) |
 
 ## Añadir un plugin nuevo
 

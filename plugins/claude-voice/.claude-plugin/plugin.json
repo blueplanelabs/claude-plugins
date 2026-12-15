@@ -1,0 +1,22 @@
+{
+  "name": "claude-voice",
+  "displayName": "Claude Voice",
+  "version": "0.3.0",
+  "description": "Conversa con Claude Code por voz: dicta el prompt con una frase de activación configurable (Vosk + faster-whisper) y escucha las respuestas con Piper TTS. Todo local y offline; cada parte se desactiva sola si sus dependencias no están instaladas.",
+  "author": {
+    "name": "Blue Plane Labs"
+  },
+  "repository": "https://github.com/blueplanelabs/claude-plugins",
+  "license": "MIT",
+  "keywords": [
+    "tts",
+    "stt",
+    "voice",
+    "dictation",
+    "wake-word",
+    "piper",
+    "vosk",
+    "whisper",
+    "accessibility"
+  ]
+}

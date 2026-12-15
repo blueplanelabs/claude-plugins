@@ -1,0 +1,58 @@
+#!/bin/bash
+# claude-voice: lanza Claude Code con dictado del prompt por voz.
+#
+# Funciona tanto desde el directorio del plugin como copiado en ~/.local/bin
+# (lo hace /claude-voice:voice-setup). Busca el script del plugin en este
+# orden:
+#   1. CLAUDE_VOICE_SCRIPT, si está definida
+#   2. junto a este lanzador (ejecutado desde el directorio del plugin)
+#   3. la ruta del plugin que anotó voice-setup en $DATA_DIR/plugin-root
+#      (necesario con `claude --plugin-dir`, que no usa la caché de plugins)
+#   4. la versión más reciente en la caché de plugins instalados, para
+#      seguir funcionando tras las actualizaciones
+#
+# Si el entorno de voz no está instalado, lanza `claude` sin más: el plugin
+# nunca impide usar Claude Code.
+
+DATA_DIR="${CLAUDE_VOICE_DATA:-$HOME/.local/share/claude-voice}"
+VENV="${CLAUDE_VOICE_VENV:-$DATA_DIR/venv}"
+CLAUDE_BIN="${CLAUDE_VOICE_CLAUDE_BIN:-claude}"
+REL="scripts/claude_voice.py"
+
+find_script() {
+  if [ -n "$CLAUDE_VOICE_SCRIPT" ]; then
+    echo "$CLAUDE_VOICE_SCRIPT"
+    return
+  fi
+
+  local here root
+  here="$(dirname "$(readlink -f "$0")")"
+  if [ -f "$here/../$REL" ]; then
+    readlink -f "$here/../$REL"
+    return
+  fi
+
+  if [ -f "$DATA_DIR/plugin-root" ]; then
+    root="$(head -n 1 "$DATA_DIR/plugin-root")"
+    if [ -n "$root" ] && [ -f "$root/$REL" ]; then
+      echo "$root/$REL"
+      return
+    fi
+  fi
+
+  ls -d "$HOME"/.claude/plugins/cache/*/claude-voice/*/"$REL" 2>/dev/null \
+    | sort -V | tail -n 1
+}
+
+SCRIPT="$(find_script)"
+
+if [ ! -x "$VENV/bin/python" ] || [ -z "$SCRIPT" ] || [ ! -f "$SCRIPT" ]; then
+  if [ "$1" = "--voice-test" ]; then
+    echo "claude-voice: entorno de voz no instalado; ejecuta /claude-voice:voice-setup en Claude Code." >&2
+    exit 1
+  fi
+  echo "claude-voice: entorno de voz no instalado (ejecuta /claude-voice:voice-setup); lanzando claude sin dictado." >&2
+  exec "$CLAUDE_BIN" "$@"
+fi
+
+exec "$VENV/bin/python" "$SCRIPT" "$@"
