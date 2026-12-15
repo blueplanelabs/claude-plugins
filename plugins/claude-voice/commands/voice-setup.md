@@ -21,7 +21,10 @@ Sigue estos pasos e informa al usuario de cada uno:
    - `~/.local/share/claude-voice/venv/bin/python -c "from faster_whisper import WhisperModel; WhisperModel('<modelo>', device='cpu', compute_type='int8')"`
    - Si el usuario eligió un modelo distinto de `small`, indícale que exporte `CLAUDE_VOICE_WHISPER_MODEL=<modelo>`.
 
-5. **Lanzador.** Copia `${CLAUDE_PLUGIN_ROOT}/bin/claude-voice` a `~/.local/bin/claude-voice` (crea el directorio si hace falta) y dale permisos de ejecución. Cópialo, no lo enlaces: la ruta del plugin cambia con cada actualización y el lanzador ya localiza la versión instalada más reciente. Comprueba que `~/.local/bin` está en el `PATH`; si no, indícale al usuario cómo añadirlo.
+5. **Lanzador.**
+   - Copia `${CLAUDE_PLUGIN_ROOT}/bin/claude-voice` a `~/.local/bin/claude-voice` (crea el directorio si hace falta) y dale permisos de ejecución. Cópialo, no lo enlaces: la ruta del plugin cambia con cada actualización.
+   - Anota la ruta del plugin para que el lanzador encuentre su script: `printf '%s\n' "${CLAUDE_PLUGIN_ROOT}" > ~/.local/share/claude-voice/plugin-root`. Es imprescindible cuando el plugin se carga con `claude --plugin-dir`, que no usa la caché de plugins. Si esa ruta desaparece (por ejemplo, tras una actualización), el lanzador usa la versión más reciente de la caché.
+   - Comprueba que `~/.local/bin` está en el `PATH`; si no, indícale al usuario cómo añadirlo.
 
 6. **Prueba.** Pide al usuario que ejecute en otra terminal `claude-voice --voice-test`, que diga la frase de activación («Hola Claudia» por defecto), dicte una frase y diga «envía». El modo prueba muestra lo que oye el reconocedor (`oído: ...`) y lo que se escribiría en el prompt. Si la frase de activación no se detecta, debe añadir como alias lo que aparezca en `oído:` (ver README).
 

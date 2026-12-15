@@ -58,6 +58,8 @@ Claude Code no permite a un plugin escribir en el prompt, así que `claude-voice
 
 Si el entorno de voz no está instalado, `claude-voice` lanza `claude` sin dictado.
 
+`/claude-voice:voice-setup` copia el lanzador a `~/.local/bin` y anota la ruta del plugin en `~/.local/share/claude-voice/plugin-root`. Así el lanzador encuentra el script también cuando el plugin se carga con `claude --plugin-dir`, por ejemplo al desarrollarlo desde este repositorio. Si esa ruta deja de existir, usa la versión más reciente instalada desde el marketplace. Tras cambiar de una forma de carga a otra, vuelve a ejecutar `/claude-voice:voice-setup`.
+
 ### Frase de activación por proyecto
 
 `claude-voice` lee el bloque `env` de `~/.claude/settings.json`, `.claude/settings.json` y `.claude/settings.local.json` del directorio actual, con la misma precedencia que Claude Code. Por ejemplo, en DynaClassroom:
