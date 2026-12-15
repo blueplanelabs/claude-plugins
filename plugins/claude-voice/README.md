@@ -9,6 +9,23 @@ Cada parte es independiente y se desactiva sola si sus dependencias no están in
 
 > Este plugin se llamaba antes `claude-tts`. Si lo tenías instalado, desinstálalo e instala `claude-voice`. Las variables `CLAUDE_TTS*` y `PIPER_VOICE_MODEL` no cambian.
 
+## ¿`/voice` o `claude-voice`?
+
+Claude Code trae su propio [dictado por voz](https://code.claude.com/docs/en/voice-dictation) (`/voice`): mantienes pulsada una tecla (Espacio por defecto), hablas y el texto aparece en el prompt. No hay que instalar nada y está integrado en la interfaz, así que **si solo quieres dictar de vez en cuando, empieza por ahí**.
+
+Usa el dictado de `claude-voice` cuando necesites algo que `/voice` no ofrece:
+
+| Necesitas... | `/voice` | `claude-voice` |
+|---|---|---|
+| Dictar sin tocar el teclado (frase de activación) | — | ✅ |
+| Que el audio no salga de tu máquina (funcionamiento sin conexión) | — (se transcribe en los servidores de Anthropic) | ✅ |
+| Usar Claude Code con API key, Bedrock o Vertex | — (requiere sesión de claude.ai) | ✅ |
+| Enviar, borrar o cancelar con la voz | — (se cancela con `Esc`) | ✅ |
+| Cero instalación e integración en la interfaz y en VS Code | ✅ | — |
+| Más idiomas y mejor reconocimiento de nombres propios | ✅ | — |
+
+**La locución de respuestas funciona con cualquiera de los dos.** Claude Code no lee las respuestas en voz alta. El hook de Piper de este plugin sí lo hace, se haya escrito el prompt con el teclado, con `/voice` o con `claude-voice`. Puedes instalar solo la locución (`/claude-voice:tts-setup`) y dictar con `/voice`.
+
 ## Instalación
 
 ```
