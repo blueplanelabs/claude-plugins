@@ -94,7 +94,12 @@ Conclusiones provisionales:
 4. Pendiente: impostores reales (resto del equipo), grabaciones de otro día y la regla del
    margen con varias personas inscritas.
 
-## Diseño propuesto si se confirma
+## Implementación en el plugin
+
+Ya implementado (ver el README del plugin): `claude-voice --enroll` para inscribir y
+`CLAUDE_VOICE_SPEAKER_ID=1` para identificar durante el dictado. Por ahora solo usa Vosk;
+ECAPA se añadiría si los resultados con el equipo lo justifican, recalculando las huellas
+con el audio de inscripción guardado.
 
 claude-voice calcula la huella de toda la dictación. Si la persona más cercana pasa el umbral
 y le saca margen a la segunda, guarda su nombre en el directorio de estado que comparte con

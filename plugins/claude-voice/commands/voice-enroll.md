@@ -1,5 +1,5 @@
 ---
-description: Prepara la identificación de hablante y explica cómo inscribir voces (solo equipos compartidos)
+description: Prepara la identificación de hablante, explica cómo inscribir voces y la activa (solo equipos compartidos)
 ---
 
 Prepara la identificación de hablante de claude-voice y guía al usuario para inscribir voces. Sirve para que el asistente sepa quién le habla en un equipo **compartido por varias personas** (por ejemplo, el host de un espacio con varios usuarios o invitados). En el equipo personal de un desarrollador no hace falta: díselo al usuario si parece ser su caso y pregúntale antes de seguir.
@@ -20,8 +20,10 @@ Sigue estos pasos e informa al usuario de cada uno:
 
    El comando muestra en qué consiste y pide consentimiento. Después la persona lee 8 frases y 2 más de comprobación, alrededor de un minuto. En la comprobación se ve la distancia a cada huella: con ✓, el sistema la ha reconocido.
 
-4. **Gestión.** Explica los otros comandos:
+4. **Activación.** La identificación durante el dictado solo funciona con `CLAUDE_VOICE_SPEAKER_ID=1`. Propón añadirlo al bloque `env` de `~/.claude/settings.json` **de este equipo** (no al de un proyecto: es una propiedad del equipo compartido, no del repositorio) y pide confirmación antes de editar el fichero. Explica cómo probarlo: `claude-voice --voice-test`, decir la frase de activación, dictar unos segundos y decir «envía». Debe aparecer `🗣 <nombre>` o `🗣 hablante no identificado (motivo)`. Si alguien inscrito no se reconoce o se confunde, el log (`~/.cache/claude-voice/claude-voice.log`) muestra la distancia y el margen de cada decisión; los umbrales se ajustan con `CLAUDE_VOICE_SPEAKER_THRESHOLD` y `CLAUDE_VOICE_SPEAKER_MARGIN`.
+
+5. **Gestión.** Explica los otros comandos:
    - `claude-voice --speakers` lista los perfiles: tipo, fecha, caducidad y si tienen audio.
    - `claude-voice --forget <nombre>` borra la huella y el audio de una persona.
 
-5. **Privacidad.** Recuerda al usuario que las huellas y las grabaciones son datos biométricos. Están solo en `~/.local/share/claude-voice/speakers/` de este equipo, con permisos 700. No deben copiarse a ningún repositorio ni enviarse a ningún sitio, y cada persona se inscribe solo con su consentimiento.
+6. **Privacidad.** Recuerda al usuario que las huellas y las grabaciones son datos biométricos. Están solo en `~/.local/share/claude-voice/speakers/` de este equipo, con permisos 700. No deben copiarse a ningún repositorio ni enviarse a ningún sitio, y cada persona se inscribe solo con su consentimiento.

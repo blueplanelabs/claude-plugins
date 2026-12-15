@@ -19,6 +19,7 @@ import json
 import os
 import re
 import shutil
+import time
 import wave
 from datetime import datetime, timedelta
 from pathlib import Path
@@ -339,3 +340,87 @@ def cli(cfg, args):
 
 
 SPEAKER_FLAGS = ("--enroll", "--speakers", "--forget")
+
+
+# --------------------------------------------------------------------------
+# Identificación durante el dictado
+# --------------------------------------------------------------------------
+
+class Identifier:
+    """Calcula la huella de cada fragmento dictado y, al enviar el prompt,
+    decide quién ha hablado.
+
+    Solo dice un nombre si la distancia a su huella está por debajo del umbral
+    y le saca un margen a la segunda persona más cercana; si no, «no
+    identificado». Equivocarse de nombre es peor que no decir ninguno."""
+
+    def __init__(self, cfg, asr_model):
+        from vosk import KaldiRecognizer
+        self._rec_cls = KaldiRecognizer
+        self.asr, self.spk = asr_model, spk_model()
+        self.threshold = float(cfg.get("CLAUDE_VOICE_SPEAKER_THRESHOLD") or 0.40)
+        self.margin = float(cfg.get("CLAUDE_VOICE_SPEAKER_MARGIN") or 0.05)
+        self.min_speech = float(cfg.get("CLAUDE_VOICE_SPEAKER_MIN_SPEECH") or MIN_SPEECH)
+        self.reset()
+
+    def reset(self):
+        import threading
+        self.parts = []                     # (x-vector, fragmentos de 10 ms)
+        self.lock = threading.Lock()
+        self.pending = []
+
+    def add(self, pcm, rate):
+        """Procesa un fragmento dictado en segundo plano."""
+        import threading
+        t = threading.Thread(target=self._embed, args=(pcm, rate), daemon=True)
+        t.start()
+        self.pending.append(t)
+
+    def _embed(self, pcm, rate):
+        rec = self._rec_cls(self.asr, rate, self.spk)
+        results = []
+        for i in range(0, len(pcm), 6400):
+            if rec.AcceptWaveform(pcm[i:i + 6400]):
+                results.append(json.loads(rec.Result()))
+        results.append(json.loads(rec.FinalResult()))
+        with self.lock:
+            self.parts += [(r["spk"], r["spk_frames"]) for r in results if "spk" in r]
+
+    def decide(self):
+        """{name, key, kind, distance, gap, seconds} o {name: None, reason, ...}."""
+        for t in self.pending:
+            t.join(timeout=3)
+        with self.lock:
+            parts = list(self.parts)
+        self.reset()
+        frames = sum(f for _, f in parts)
+        seconds = round(frames / 100, 1)
+        if not parts or seconds < self.min_speech:
+            return {"name": None, "reason": "poca voz", "seconds": seconds}
+        v = normalize(sum(normalize(vec) * f for vec, f in parts))
+        refs = {k: p for k, p in load_profiles().items()
+                if VOSK_SPK_ID in p.get("models", {})}
+        if not refs:
+            return {"name": None, "reason": "sin perfiles", "seconds": seconds}
+        ranked = sorted((distance(v, p["models"][VOSK_SPK_ID]["vector"]), k)
+                        for k, p in refs.items())
+        best_d, best = ranked[0]
+        gap = ranked[1][0] - best_d if len(ranked) > 1 else 1.0
+        info = {"distance": round(best_d, 3), "gap": round(min(gap, 1.0), 3),
+                "seconds": seconds, "closest": best}
+        if best_d >= self.threshold:
+            return {"name": None, "reason": "no se parece a nadie inscrito", **info}
+        if gap < self.margin:
+            return {"name": None, "reason": "duda entre dos personas", **info}
+        p = refs[best]
+        return {"name": p.get("name", best), "key": best, "kind": p.get("kind", "team"), **info}
+
+
+def state_file(runtime_dir, pid=None):
+    """Fichero con el hablante del último prompt dictado en esta sesión."""
+    return Path(runtime_dir) / f"speaker.{pid or os.getpid()}.json"
+
+
+def write_state(runtime_dir, decision):
+    data = dict(decision, time=time.time())
+    _write_private(state_file(runtime_dir), json.dumps(data, ensure_ascii=False).encode())

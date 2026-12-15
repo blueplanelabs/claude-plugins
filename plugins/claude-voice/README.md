@@ -147,7 +147,22 @@ claude-voice --forget Ruth               # borra la huella y el audio
 
 Las huellas de voz son datos biométricos. Se guardan solo en este equipo, en `~/.local/share/claude-voice/speakers/` (permisos 700), y nunca salen de él. Del equipo se guarda también el audio de la inscripción, para recalcular la huella si cambia el modelo. De los invitados, solo la huella.
 
-> En desarrollo: por ahora solo existe la inscripción. La identificación durante el dictado se añadirá cuando el experimento de `experiments/speaker-id/` confirme la precisión.
+Para que el asistente sepa quién le habla, activa la identificación **solo en ese equipo**, en el `env` de `~/.claude/settings.json`:
+
+```json
+{ "env": { "CLAUDE_VOICE_SPEAKER_ID": "1" } }
+```
+
+Mientras se dicta, claude-voice calcula la huella de cada fragmento. Al enviar el prompt, la compara con los perfiles inscritos, y un hook `UserPromptSubmit` le pasa el resultado a Claude: «lo ha dictado Ruth (del equipo)» o «una persona no identificada». Solo se da un nombre si la voz está cerca de una huella (`CLAUDE_VOICE_SPEAKER_THRESHOLD`) y claramente más lejos de la siguiente (`CLAUDE_VOICE_SPEAKER_MARGIN`); si no, no se da ninguno. Los prompts tecleados nunca se atribuyen a nadie. Se le indica a Claude que la identificación es aproximada y que no la use para conceder permisos.
+
+`claude-voice --voice-test` muestra el resultado de cada dictado (`🗣 Ruth`), y el log registra la distancia y el margen de cada decisión, para ajustar los umbrales. Los umbrales por defecto salen de las primeras pruebas (`experiments/speaker-id/`) y están pendientes de confirmar con más voces.
+
+| Variable | Por defecto | Descripción |
+|---|---|---|
+| `CLAUDE_VOICE_SPEAKER_ID` | `0` | `1` activa la identificación de hablante |
+| `CLAUDE_VOICE_SPEAKER_THRESHOLD` | `0.40` | Distancia máxima a una huella para dar su nombre (menor = más estricto) |
+| `CLAUDE_VOICE_SPEAKER_MARGIN` | `0.05` | Ventaja mínima sobre la segunda persona más parecida |
+| `CLAUDE_VOICE_SPEAKER_MIN_SPEECH` | `1.5` | Segundos de voz mínimos en el prompt para intentar identificar |
 
 ## Locución de respuestas
 

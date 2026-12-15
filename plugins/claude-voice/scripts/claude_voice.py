@@ -79,6 +79,11 @@ DEFAULTS = {
     "CLAUDE_VOICE_MIC": "",
     "CLAUDE_VOICE_SOUNDS": "1",
     "CLAUDE_VOICE_CLAUDE_BIN": "claude",
+    # Identificación de hablante (solo equipos compartidos; ver speakers.py)
+    "CLAUDE_VOICE_SPEAKER_ID": "0",
+    "CLAUDE_VOICE_SPEAKER_THRESHOLD": "0.40",
+    "CLAUDE_VOICE_SPEAKER_MARGIN": "0.05",
+    "CLAUDE_VOICE_SPEAKER_MIN_SPEECH": "1.5",
 }
 
 # Frases que Whisper "alucina" sobre ruido o silencio.
@@ -483,6 +488,14 @@ class Listener:
             "undo": self.cfg["CLAUDE_VOICE_UNDO_WORDS"],
         }, float(self.cfg["CLAUDE_VOICE_COMMAND_THRESHOLD"]))
         self.wake_rec = KaldiRecognizer(vosk_model, SAMPLE_RATE)
+        self.speaker = None
+        if self.cfg["CLAUDE_VOICE_SPEAKER_ID"] == "1":
+            import speakers
+            try:
+                self.speaker = speakers.Identifier(self.cfg, vosk_model)
+                log.info("identificación de hablante activada")
+            except (Exception, SystemExit) as exc:
+                log.warning("identificación de hablante no disponible: %s", exc)
         self.mic = Microphone(self.cfg["CLAUDE_VOICE_MIC"])
         log.info("escuchando %r (dictado con %s)", self.wake, type(self.stt).__name__)
         self.announce(f"Escuchando. Frase de activación: {' | '.join(self.wake)}")
@@ -520,6 +533,8 @@ class Listener:
         self.announce("🎙  Dictando...")
         self.state = self.DICTATING
         self.typed = []               # segmentos escritos en el prompt
+        if self.speaker:
+            self.speaker.reset()
         self.last_activity = time.monotonic()
         self.segmenter.reset()
 
@@ -565,13 +580,31 @@ class Listener:
             chunk = (" " if self.typed else "") + text.replace("\n", " ")
             self.typed.append(chunk)
             self.inject(chunk.encode())
+            if self.speaker:
+                self.speaker.add(pcm, SAMPLE_RATE)
 
     def _submit(self):
         # Un "envía" explícito envía siempre, también un prompt tecleado a mano
         time.sleep(0.15)              # que Claude no tome el Enter como parte de un pegado
+        self._identify_speaker()      # antes del Enter: el hook lo lee al enviarse
         self.inject(b"\r")
         self.announce("Prompt enviado")
         self._end_dictation("submit")
+
+    def _identify_speaker(self):
+        if not self.speaker:
+            return
+        import speakers
+        decision = self.speaker.decide()
+        if not decision.get("seconds"):
+            return                    # prompt tecleado: no se atribuye a nadie
+        speakers.write_state(self.shared.dir, decision)
+        log.info("hablante: %s (distancia %s, margen %s, %s s de voz%s)",
+                 decision.get("key") or "no identificado", decision.get("distance"),
+                 decision.get("gap"), decision["seconds"],
+                 f"; {decision['reason']}" if decision.get("reason") else "")
+        self.announce(f"🗣  {decision['name']}" if decision.get("name")
+                      else f"🗣  hablante no identificado ({decision.get('reason')})")
 
     def _timeout(self):
         if self.typed and self.autosubmit:
@@ -616,6 +649,8 @@ def run_claude(cfg, args):
 
     pid, master = pty.fork()
     if pid == 0:
+        # Para que los hooks de esta sesión encuentren su estado (hablante...)
+        os.environ["CLAUDE_VOICE_PID"] = str(os.getppid())
         try:
             os.execvp(argv[0], argv)
         except OSError as exc:
