@@ -59,9 +59,9 @@ Otras condiciones de grabación se crean con `--cond` (`lejos`, `ruido`, `libre-
 Los clips se guardan **fuera del repositorio**, en `~/.local/share/claude-voice/speaker-lab/<nombre>/<condición>/*.wav`. Las carpetas que empiezan por
 `_` son impostores: se usan en las pruebas, pero nunca se inscriben.
 
-`synth` sin `--direct` reproduce las voces por el altavoz y las graba con el micro. Con el
-micro de conferencias POROSVOC no captó nada, probablemente porque filtra por hardware lo
-que suena en los altavoces.
+`synth` sin `--direct` reproduce las voces por el altavoz y las graba con el micro. Los micros
+de conferencias que filtran por hardware lo que suena en los altavoces no captan nada: en
+ese caso, usa `--direct`.
 
 ## Resultados (15-12-2026, una persona e impostores sintéticos)
 
@@ -93,6 +93,16 @@ Conclusiones provisionales:
    habla libre comparada con la frase de activación da distancias ≥ 0,6.
 4. Pendiente: impostores reales (resto del equipo), grabaciones de otro día y la regla del
    margen con varias personas inscritas.
+
+## Próximos pasos
+
+- Repetir las pruebas con el micrófono de la sala donde se vaya a usar y con varias personas
+  reales inscritas. Para una sala, conviene un array de micrófonos USB con reducción de ruido
+  y cancelación de eco, colocado cerca de quienes hablan y lejos de ventiladores (proyectores,
+  ordenadores).
+- Con esos datos, decidir el modelo (Vosk, el actual, o ECAPA u otro) y ajustar el umbral
+  (`CLAUDE_VOICE_SPEAKER_THRESHOLD`, ahora 0,40 provisional) y el margen.
+- Al cambiar de micrófono hay que repetir la inscripción de todos.
 
 ## Implementación en el plugin
 

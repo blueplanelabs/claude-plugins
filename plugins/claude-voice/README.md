@@ -134,7 +134,7 @@ El log está en `~/.cache/claude-voice/claude-voice.log`. No guarda el texto dic
 
 ### Perfiles de voz (equipos compartidos)
 
-En un equipo que usan varias personas, por ejemplo el host de un espacio con miembros del equipo e invitados, cada persona puede inscribir su voz para que el asistente sepa quién le habla. En el equipo personal de un desarrollador no hace falta.
+En un equipo que usan varias personas (una sala de reuniones, un aula, un espacio de demostraciones con miembros del equipo e invitados...), cada persona puede inscribir su voz para que el asistente sepa quién le habla. En el equipo personal de un desarrollador no hace falta.
 
 ```
 claude-voice --enroll Ruth               # miembro del equipo: ~1 minuto leyendo frases

@@ -66,7 +66,7 @@ TAIL = 0.4        # la detección llega con el parcial, a veces antes del final
 FREE_PROMPTS = [
     "Revisa el fichero de configuración y dime qué variables no se usan",
     "Añade un test que compruebe que el login falla con una contraseña vacía",
-    "Explícame por qué este endpoint tarda tanto en responder cuando hay muchos alumnos",
+    "Explícame por qué este endpoint tarda tanto en responder cuando hay muchos usuarios",
     "Crea una rama nueva y prepara el cambio para la revisión de mañana",
     "Resume en tres puntos lo que hemos hecho esta semana en el proyecto",
     "Busca dónde se calcula la nota media y comprueba si redondea bien",

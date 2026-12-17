@@ -2,7 +2,7 @@
 description: Prepara la identificación de hablante, explica cómo inscribir voces y la activa (solo equipos compartidos)
 ---
 
-Prepara la identificación de hablante de claude-voice y guía al usuario para inscribir voces. Sirve para que el asistente sepa quién le habla en un equipo **compartido por varias personas** (por ejemplo, el host de un espacio con varios usuarios o invitados). En el equipo personal de un desarrollador no hace falta: díselo al usuario si parece ser su caso y pregúntale antes de seguir.
+Prepara la identificación de hablante de claude-voice y guía al usuario para inscribir voces. Sirve para que el asistente sepa quién le habla en un equipo **compartido por varias personas** (una sala de reuniones, un aula, un espacio de demostraciones con varios usuarios o invitados...). En el equipo personal de un desarrollador no hace falta: díselo al usuario si parece ser su caso y pregúntale antes de seguir.
 
 Argumentos del usuario: $ARGUMENTS (opcional: el nombre de la persona a inscribir, y `invitado` si lo es).
 

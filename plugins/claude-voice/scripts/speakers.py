@@ -1,8 +1,8 @@
 """Perfiles de hablante de claude-voice: inscripción, listado y borrado.
 
-Solo tiene sentido en un equipo compartido (por ejemplo, el host de un espacio
-donde hablan varias personas): un desarrollador en su propio equipo no lo
-necesita. Todo se queda en esta máquina, en
+Solo tiene sentido en un equipo que usan varias personas (una sala de
+reuniones, un aula, un espacio de demostraciones...): un desarrollador en su
+propio equipo no lo necesita. Todo se queda en esta máquina, en
 ~/.local/share/claude-voice/speakers/<nombre>/ (permisos 700):
 
   profile.json   nombre, tipo (equipo o invitado), fechas, consentimiento y la
@@ -35,7 +35,7 @@ MAX_TTL_DAYS = 30
 PROMPTS = [
     "Revisa el fichero de configuración y dime qué variables no se usan",
     "Añade un test que compruebe que el login falla con una contraseña vacía",
-    "Explícame por qué este endpoint tarda tanto en responder cuando hay muchos alumnos",
+    "Explícame por qué este endpoint tarda tanto en responder cuando hay muchos usuarios",
     "Crea una rama nueva y prepara el cambio para la revisión de mañana",
     "Resume en tres puntos lo que hemos hecho esta semana en el proyecto",
     "Busca dónde se calcula la nota media y comprueba si redondea bien",
